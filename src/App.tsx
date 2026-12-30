@@ -167,7 +167,7 @@ export default function App() {
         <nav className="shiro-nav" aria-label="Main navigation">
           <div>
             <div className="shiro-brand">
-              <Sparkles size={20} color="var(--sky)" />
+              <img src="/shiro-logo.png" alt="Shiro" className="shiro-logo-img" />
               <span>Shiro</span>
             </div>
             <div className="shiro-nav-list">

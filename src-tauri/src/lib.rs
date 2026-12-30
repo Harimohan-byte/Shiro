@@ -47,10 +47,10 @@ use crate::review::{
 };
 use crate::sleep::{get_recent_sleep_logs, upsert_sleep_log, SleepLogEntry};
 use crate::study::{
-    create_book as study_create_book_inner, delete_book as study_delete_book_inner,
-    ingest_markdown as study_ingest_md_inner, list_book_chunks as study_list_chunks_inner,
-    list_books as study_list_books_inner, search_top_chunks as study_search_inner, StudyBook,
-    StudyChunk,
+    check_mineru_status, create_book as study_create_book_inner,
+    delete_book as study_delete_book_inner, ingest_markdown as study_ingest_md_inner,
+    list_book_chunks as study_list_chunks_inner, list_books as study_list_books_inner,
+    search_top_chunks as study_search_inner, MineruStatus, StudyBook, StudyChunk,
 };
 use crate::tasks::{
     create_task, delete_task, find_due_reminders, list_tasks_with_date, mark_task_reminded,
@@ -374,6 +374,7 @@ fn settings_get_all(db: State<'_, DbState>) -> Result<HashMap<String, String>, S
     let conn = db.0.lock().map_err(|_| "DB lock error".to_string())?;
     let keys = [
         "user_name",
+        "dob",
         "birthday",
         "reminder_day_before",
         "reminder_same_day",
@@ -526,6 +527,11 @@ fn study_ingest_markdown(
 fn study_list_chunks(db: State<'_, DbState>, book_id: String) -> Result<Vec<StudyChunk>, String> {
     let conn = db.0.lock().map_err(|_| "DB lock error".to_string())?;
     study_list_chunks_inner(&conn, &book_id)
+}
+
+#[tauri::command]
+fn study_check_mineru() -> MineruStatus {
+    check_mineru_status()
 }
 
 #[tauri::command]
@@ -962,6 +968,7 @@ pub fn run() {
             study_ingest_markdown,
             study_list_chunks,
             study_search,
+            study_check_mineru,
             open_external_ai,
         ])
         .run(tauri::generate_context!())

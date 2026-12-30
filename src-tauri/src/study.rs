@@ -21,6 +21,30 @@ pub struct StudyChunk {
     pub content: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MineruStatus {
+    pub installed: bool,
+    pub command: Option<String>,
+}
+
+/// Detects whether `mineru-kit` or `mineru` CLI is installed on this machine.
+pub fn check_mineru_status() -> MineruStatus {
+    for cmd in ["mineru-kit", "mineru"] {
+        if let Ok(output) = std::process::Command::new(cmd).arg("--version").output() {
+            if output.status.success() {
+                return MineruStatus {
+                    installed: true,
+                    command: Some(cmd.to_string()),
+                };
+            }
+        }
+    }
+    MineruStatus {
+        installed: false,
+        command: None,
+    }
+}
+
 /// Splits Markdown by `#`, `##`, `###` headings and caps each chunk at ~450 words.
 pub fn chunk_markdown(markdown: &str) -> Vec<(String, String)> {
     let mut sections: Vec<(String, Vec<String>)> = Vec::new();

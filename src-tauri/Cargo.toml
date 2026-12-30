@@ -1,6 +1,6 @@
 [package]
 name = "shiro"
-version = "3.1.0"
+version = "3.2.0"
 description = "Shiro — Cozy desktop planner with local RAG Study Companion & AI assistant"
 authors = ["Harimohan Mishra"]
 edition = "2024"

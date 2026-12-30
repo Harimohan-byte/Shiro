@@ -18,10 +18,12 @@ export function StudyCompanionView({ onToast }: Props) {
   const [showIngest, setShowIngest] = useState(false);
   const [mdDraft, setMdDraft] = useState('');
 
-  // RAG Search state
+  // RAG Search & MinerU guide state
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<StudyChunk[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
+  const [showMineruGuide, setShowMineruGuide] = useState(false);
+  const [mineruInfo, setMineruInfo] = useState<{ installed: boolean; command?: string | null } | null>(null);
 
   const loadBooks = async () => {
     try {
@@ -193,10 +195,10 @@ export function StudyCompanionView({ onToast }: Props) {
                 </div>
                 {hits.map((h) => (
                   <div key={h.id} className="rag-chunk-card">
-                    <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--sky)' }}>
+                    <div className="rag-chunk-heading">
                       {h.book_subject} · {h.heading}
                     </div>
-                    <div style={{ fontSize: 12, whiteSpace: 'pre-wrap', lineHeight: 1.45, marginTop: 3 }}>
+                    <div className="rag-chunk-body">
                       {h.content}
                     </div>
                   </div>
@@ -223,6 +225,22 @@ export function StudyCompanionView({ onToast }: Props) {
                 <FileUp size={13} /> Upload .md
                 <input type="file" accept=".md,.txt" hidden onChange={(e) => void handleFileUpload(e)} />
               </label>
+              <button
+                className="btn"
+                type="button"
+                onClick={async () => {
+                  try {
+                    const status = await api.studyCheckMineru();
+                    setMineruInfo(status);
+                    setShowMineruGuide(true);
+                  } catch {
+                    setMineruInfo({ installed: false });
+                    setShowMineruGuide(true);
+                  }
+                }}
+              >
+                PDF → Markdown (MinerU)
+              </button>
               <button className="btn btn-primary" type="button" onClick={() => setShowIngest((v) => !v)}>
                 Ingest Markdown
               </button>
@@ -242,6 +260,43 @@ export function StudyCompanionView({ onToast }: Props) {
               </button>
             </div>
           </div>
+
+          {showMineruGuide && (
+            <div className="rag-chunk-card" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="rag-chunk-heading">
+                  {mineruInfo?.installed
+                    ? `MinerU detected (${mineruInfo.command}) ✓`
+                    : 'Convert PDFs to Markdown with MinerU (optional)'}
+                </span>
+                <button className="btn btn-icon" type="button" style={{ padding: 3 }} onClick={() => setShowMineruGuide(false)}>
+                  <X size={12} />
+                </button>
+              </div>
+              <div className="rag-chunk-body" style={{ marginTop: 0 }}>
+                {mineruInfo?.installed ? (
+                  <>
+                    Run this command on any PDF, then upload the generated <code>.md</code> file above:
+                    <br />
+                    <code>{mineruInfo.command} parse notes.pdf -o notes.md --tier standard</code>
+                  </>
+                ) : (
+                  <>
+                    To keep Shiro lightweight (~7 MB), PDF conversion is powered by{' '}
+                    <strong>opendatalab/MinerU</strong> (not bundled).
+                    <br />
+                    1. Repo: <code>https://github.com/opendatalab/MinerU</code>
+                    <br />
+                    2. Install: <code>pip install -U mineru</code>
+                    <br />
+                    3. Convert: <code>mineru-kit parse notes.pdf -o notes.md --tier standard</code>
+                    <br />
+                    4. Click <strong>Upload .md</strong> above to ingest it into this book.
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           {showIngest && (
             <form onSubmit={handleIngest} style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
@@ -267,8 +322,8 @@ export function StudyCompanionView({ onToast }: Props) {
             ) : (
               chunks.map((c) => (
                 <div key={c.id} className="rag-chunk-card" style={{ marginBottom: 7 }}>
-                  <div style={{ fontSize: 11.5, fontWeight: 700 }}>{c.heading}</div>
-                  <div style={{ fontSize: 12, whiteSpace: 'pre-wrap', lineHeight: 1.45, marginTop: 3, color: 'var(--text-secondary)' }}>
+                  <div className="rag-chunk-heading">{c.heading}</div>
+                  <div className="rag-chunk-body">
                     {c.content}
                   </div>
                 </div>

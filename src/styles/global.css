@@ -1327,3 +1327,132 @@ select:focus-visible,
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   SHIRO V3.2 — Explicit High-Contrast Light & Dark Overrides
+   (Fixes RAG chunk cards, Codeforces/GitHub/LeetCode stat boxes,
+    badges, inputs, and adds Shiro brand logo styling)
+   ========================================================= */
+.shiro-logo-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+}
+
+.gh-stat-box {
+  background: var(--inner-card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.gh-stat-num {
+  color: var(--text-primary) !important;
+}
+
+.gh-stat-lbl {
+  color: var(--text-muted) !important;
+}
+
+.rag-chunk-card {
+  background: var(--inner-card-bg) !important;
+  border: 1px solid var(--card-border) !important;
+  color: var(--text-primary) !important;
+}
+
+.rag-chunk-heading {
+  color: var(--accent-text) !important;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rag-chunk-body {
+  color: var(--text-secondary) !important;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+/* Explicit Dark Mode safety net across every card & control */
+[data-theme='dark'] .glass-card,
+[data-theme='dark'] .modal-card,
+[data-theme='dark'] .hari-chat-below {
+  color: #F8FAFC;
+  background: var(--card-bg);
+  border-color: var(--card-border);
+}
+
+[data-theme='dark'] .task-item,
+[data-theme='dark'] .tt-slot-row {
+  background: var(--inner-card-bg);
+  border-color: var(--card-border);
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .greeting-sub,
+[data-theme='dark'] .clock-date,
+[data-theme='dark'] .task-meta,
+[data-theme='dark'] .card-scroll {
+  color: #CBD5E1;
+}
+
+[data-theme='dark'] .input,
+[data-theme='dark'] .select,
+[data-theme='dark'] .journal-textarea,
+[data-theme='dark'] .hari-pill-input {
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .input::placeholder,
+[data-theme='dark'] .journal-textarea::placeholder,
+[data-theme='dark'] .hari-pill-input::placeholder {
+  color: #94A3B8;
+}
+
+[data-theme='dark'] .badge {
+  color: #F8FAFC;
+}
+
+[data-theme='dark'] .badge-overdue { background: rgba(225, 29, 72, 0.34); color: #FFE4E6; }
+[data-theme='dark'] .badge-today { background: rgba(245, 158, 11, 0.30); color: #FEF3C7; }
+[data-theme='dark'] .badge-tomorrow { background: rgba(56, 189, 248, 0.28); color: #E0F2FE; }
+[data-theme='dark'] .badge-done { background: rgba(22, 163, 74, 0.32); color: #DCFCE7; }
+
+[data-theme='dark'] svg text {
+  fill: #F8FAFC;
+}
+
+[data-theme='dark'] code {
+  background: rgba(148, 163, 184, 0.18);
+  color: #E2E8F0;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+[data-theme='light'] code {
+  background: rgba(15, 23, 42, 0.08);
+  color: #0F172A;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+[data-theme='light'] .glass-card,
+[data-theme='light'] .modal-card,
+[data-theme='light'] .hari-chat-below {
+  color: #0F172A;
+}
+
+[data-theme='light'] .heading-display,
+[data-theme='light'] .clock-digits,
+[data-theme='light'] .card-title,
+[data-theme='light'] .task-title {
+  color: #0F172A;
+}
+
+[data-theme='light'] .badge-today {
+  background: rgba(202, 138, 4, 0.20);
+  color: #713F12;
+}

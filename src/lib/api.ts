@@ -171,6 +171,7 @@ export const api = {
   studyListChunks: (bookId: string) => invoke<StudyChunk[]>('study_list_chunks', { bookId }),
   studySearch: (query: string, bookId?: string) =>
     invoke<StudyChunk[]>('study_search', { query, bookId: bookId ?? null }),
+  studyCheckMineru: () => invoke<{ installed: boolean; command?: string | null }>('study_check_mineru'),
 
   openExternalAi: (target: 'claude' | 'chatgpt' | 'antigravity', prompt?: string | null) =>
     invoke<string>('open_external_ai', { target, prompt: prompt ?? null }),
