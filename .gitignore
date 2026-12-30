@@ -24,8 +24,9 @@ src-tauri/target/
 # public/backdrops/*.mp4
 # public/backdrops/*.webm
 
-# Duplicate raw folder (public/companions/ is committed)
-Shiro-Companions/
+# Duplicate raw folders (public/companions/ and public/backdrops/ are committed)
+/Shiro-Companions/
+/Backdrops/
 
 # Logs & OS junk
 *.log
