@@ -1,0 +1,32 @@
+{
+  "stage": {
+    "width": 840,
+    "height": 150,
+    "groundOffset": 4
+  },
+  "morning": {
+    "intro": "morning_intro.webp",
+    "introMs": 5500,
+    "loop": "morning_loop.webp"
+  },
+  "day": {
+    "intro": null,
+    "introMs": 0,
+    "loop": "day_loop.webp"
+  },
+  "evening": {
+    "intro": "evening_intro.webp",
+    "introMs": 6000,
+    "loop": "evening_loop.webp"
+  },
+  "night": {
+    "intro": "night_intro.webp",
+    "introMs": 5000,
+    "loop": "night_loop.webp"
+  },
+  "dance": {
+    "intro": "dance.webp",
+    "introMs": 6000,
+    "loop": null
+  }
+}

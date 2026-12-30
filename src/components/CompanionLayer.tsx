@@ -156,6 +156,7 @@ export function CompanionLayer({
           if (cfg?.intro) urls.add(cfg.intro);
           if (cfg?.loop) urls.add(cfg.loop);
         });
+        urls.add('listening.webp');
         urls.forEach((rel) => {
           const full = `${COMP_BASE}/${rel.replace(/^\/+/, '')}`;
           fetch(full)
@@ -380,6 +381,15 @@ export function CompanionLayer({
       clearPlaybackTimers();
     };
   }, [testNonce, testScene, visible, missing, scenes, clearCountdownTimer, clearPlaybackTimers, playIntroOrDance]);
+
+  // Show listening.webp cleanly while the mic is actively recording
+  useEffect(() => {
+    if (!visible || missing || !isRecording) return;
+    if (blobCacheRef.current.has('listening.webp')) {
+      setUseStillCanvas(false);
+      setActiveSrc(`${COMP_BASE}/listening.webp`);
+    }
+  }, [isRecording, visible, missing]);
 
   if (!visible || missing || !scenes) return null;
 
