@@ -247,6 +247,20 @@ export function StudyCompanionView({ onToast }: Props) {
               <button
                 className="btn btn-icon"
                 type="button"
+                title="Hide book"
+                aria-label="Hide book"
+                onClick={() => {
+                  setSelectedBook(null);
+                  setChunks([]);
+                  setShowIngest(false);
+                  setShowMineruGuide(false);
+                }}
+              >
+                <X size={14} />
+              </button>
+              <button
+                className="btn btn-icon"
+                type="button"
                 title="Delete book"
                 onClick={async () => {
                   await api.studyDeleteBook(selectedBook.id);

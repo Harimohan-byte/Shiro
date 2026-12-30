@@ -551,23 +551,31 @@ fn open_external_ai(
     prompt: Option<String>,
 ) -> Result<String, String> {
     use tauri_plugin_opener::OpenerExt;
-    let url = match target.as_str() {
+    let (desktop_uri, web_url) = match target.as_str() {
         "chatgpt" => {
-            if let Some(p) = prompt.filter(|s| !s.trim().is_empty()) {
-                let encoded: String = urlencoding_simple(&p);
-                format!("https://chatgpt.com/?q={encoded}")
+            let web = if let Some(p) = prompt.as_deref().filter(|s| !s.trim().is_empty()) {
+                format!("https://chatgpt.com/?q={}", urlencoding_simple(p))
             } else {
                 "https://chatgpt.com/".to_string()
-            }
+            };
+            (Some("chatgpt://"), web)
         }
-        "claude" => "https://claude.ai/new".to_string(),
-        "antigravity" => "https://antigravity.google/".to_string(),
+        "claude" => (Some("claude://"), "https://claude.ai/new".to_string()),
+        "antigravity" => (Some("antigravity://"), "https://antigravity.google/".to_string()),
         _ => return Err("Unsupported assistant target.".to_string()),
     };
+
+    // Try launching the native desktop app first; fall back to browser if unavailable
+    if let Some(uri) = desktop_uri {
+        if app.opener().open_url(uri, None::<&str>).is_ok() {
+            return Ok(uri.to_string());
+        }
+    }
+
     app.opener()
-        .open_url(&url, None::<&str>)
+        .open_url(&web_url, None::<&str>)
         .map_err(|e| format!("Failed opening browser: {e}"))?;
-    Ok(url)
+    Ok(web_url)
 }
 
 fn urlencoding_simple(s: &str) -> String {

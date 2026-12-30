@@ -1,4 +1,4 @@
-<p align="center"><img src="shiro-banner.png" alt="Shiro, engineered by Harimohan Mishra" width="100%"></p>
+<p align="center"><img src="Shiro-Banner.png" alt="Shiro, engineered by Harimohan Mishra" width="100%"></p>
 
 <h1 align="center">Shiro · Local-First AI Desktop Workspace</h1>
 
