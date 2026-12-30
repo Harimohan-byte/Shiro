@@ -106,5 +106,5 @@ All user data lives cleanly at `%APPDATA%\com.harimohan.shiro\`. Add optional ke
 <p align="center">
   <sub>Crafted with too much coffee, Rust compiler pep talks, and questionable sleep schedules.</sub>
   <br /><br />
-  <img src="./signature.svg" alt="Built by Harimohan Mishra" width="380" />
+  <img src="./signature.svg" alt="Built by Harimohan Mishra" width="100%" />
 </p>
