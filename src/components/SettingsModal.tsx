@@ -1,8 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Download, Gift, KeyRound, Upload, Volume2, VolumeX, X } from 'lucide-react';
-import { api } from '../lib/api';
+import { Download, Gift, KeyRound, Play, Upload, Volume2, VolumeX, X } from 'lucide-react';
+import { api, playCachedPhraseIfUnmuted } from '../lib/api';
 import { ThemeName } from '../lib/date';
 import { CompanionSceneKey } from './CompanionLayer';
+
+const VOICE_TEST_BUTTONS: { id: string; label: string }[] = [
+  { id: 'welcome_morning', label: 'Good Morning' },
+  { id: 'welcome_afternoon', label: 'Good Afternoon' },
+  { id: 'welcome_evening', label: 'Good Evening' },
+  { id: 'welcome_night', label: 'Good Night' },
+  { id: 'open_chatgpt', label: 'Open ChatGPT' },
+  { id: 'open_claude', label: 'Open Claude' },
+  { id: 'open_antigravity', label: 'Open Antigravity' },
+  { id: 'added', label: 'Task Added' },
+];
 
 const TEST_SCENES: { key: CompanionSceneKey; label: string }[] = [
   { key: 'morning', label: 'Morning' },
@@ -242,6 +253,45 @@ export function SettingsModal({
             >
               Open Debug Log
             </button>
+          </div>
+
+          {/* Voice Test Section */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              padding: 12,
+              borderRadius: 16,
+              background: 'var(--pill-bg)',
+              border: '1px solid var(--card-border)',
+            }}
+          >
+            <div style={{ fontSize: 12.5, fontWeight: 700 }}>Test Shiro’s Voice Clips</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {VOICE_TEST_BUTTONS.map((v) => (
+                <button
+                  key={v.id}
+                  className="btn"
+                  type="button"
+                  style={{ padding: '4px 10px', fontSize: 11.5 }}
+                  onClick={async () => {
+                    try {
+                      const b64 = await api.voiceGetPhraseAudio(v.id);
+                      if (!b64) {
+                        onToast('Clip not downloaded yet — click "Download Shiro’s Voice" first.');
+                        return;
+                      }
+                      await playCachedPhraseIfUnmuted(v.id);
+                    } catch (e) {
+                      onToast(String(e));
+                    }
+                  }}
+                >
+                  <Play size={11} /> {v.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 4 }}>

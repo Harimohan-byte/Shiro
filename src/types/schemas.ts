@@ -42,7 +42,7 @@ export const ExternalTargetSchema = z.object({
 export type ExternalTarget = z.infer<typeof ExternalTargetSchema>;
 
 export const HariResponseSchema = z.object({
-  intent: z.enum(['add_task', 'open_external', 'needs_clarification', 'unsupported']),
+  intent: z.enum(['add_task', 'open_external', 'chat', 'needs_clarification', 'unsupported']),
   transcript: z.string().nullable().optional(),
   tasks: z.array(HariTaskCandidateSchema).default([]),
   external: ExternalTargetSchema.nullable().optional(),

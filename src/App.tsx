@@ -154,6 +154,35 @@ export default function App() {
   }, [refreshKeyStatus, refreshTasks, loadSettings]);
 
   const ist = getIstParts(now);
+
+  // Spoken greeting on first open of the day and when the time-of-day period transitions
+  const lastPeriodRef = useRef<string | null>(null);
+  useEffect(() => {
+    const period =
+      ist.hour >= 5 && ist.hour < 12
+        ? 'welcome_morning'
+        : ist.hour >= 12 && ist.hour < 17
+          ? 'welcome_afternoon'
+          : ist.hour >= 17 && ist.hour < 21
+            ? 'welcome_evening'
+            : 'welcome_night';
+    const todayKey = `${ist.year}-${ist.month}-${ist.day}`;
+
+    if (lastPeriodRef.current === null) {
+      lastPeriodRef.current = period;
+      try {
+        if (localStorage.getItem('shiro_last_greeting_date') !== todayKey) {
+          localStorage.setItem('shiro_last_greeting_date', todayKey);
+          const t = window.setTimeout(() => void playCachedPhraseIfUnmuted(period), 1400);
+          return () => window.clearTimeout(t);
+        }
+      } catch {}
+    } else if (lastPeriodRef.current !== period) {
+      lastPeriodRef.current = period;
+      void playCachedPhraseIfUnmuted(period);
+    }
+  }, [ist.hour, ist.year, ist.month, ist.day]);
+
   const collegeTasks = tasks.filter((t) => t.section === 'college');
   const studyTasks = tasks.filter((t) => t.section === 'self_study');
   const everydayTasks = tasks.filter((t) => t.section === 'everyday');

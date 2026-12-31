@@ -80,18 +80,28 @@ export function HariBar({
       }
       return;
     }
+    if (res.intent === 'chat') {
+      setMessages((prev) => [
+        ...prev,
+        { role: 'shiro', text: res.message ?? res.question ?? "Hey! I'm right here — how's your day going?" },
+      ]);
+      return;
+    }
     if (res.intent === 'needs_clarification') {
-      setMessages((prev) => [...prev, { role: 'shiro', text: res.question ?? 'Could you share the due date?' }]);
+      setMessages((prev) => [...prev, { role: 'shiro', text: res.question ?? res.message ?? 'Could you share the due date?' }]);
       return;
     }
     if (res.intent === 'unsupported' || res.tasks.length === 0) {
       setMessages((prev) => [
         ...prev,
-        { role: 'shiro', text: res.question ?? res.message ?? 'Try adding a task or saying "Open Claude" / "Ask ChatGPT about…".' },
+        { role: 'shiro', text: res.question ?? res.message ?? "I'm here if you want to chat, add a task, or ask me to open Claude/ChatGPT." },
       ]);
       return;
     }
-    setMessages((prev) => [...prev, { role: 'shiro', text: 'Here’s what I understood — confirm to save:' }]);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'shiro', text: res.message ?? 'Here’s what I understood — confirm to save:' },
+    ]);
     setPreviewTasks(res.tasks);
   };
 
@@ -173,6 +183,7 @@ export function HariBar({
       try { await navigator.clipboard.writeText(pendingExternal.prompt); } catch {}
     }
     await api.openExternalAi(pendingExternal.target, pendingExternal.prompt ?? null);
+    void playCachedPhraseIfUnmuted(`open_${pendingExternal.target}`);
     onToast(`Opened ${pendingExternal.target}!`);
     clearConversation();
   };

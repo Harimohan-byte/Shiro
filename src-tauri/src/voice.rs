@@ -6,12 +6,28 @@ use std::io::Write;
 use std::path::PathBuf;
 
 pub const PHRASES: &[(&str, &str)] = &[
+    ("welcome_morning", "Good morning, {name}! Welcome back."),
+    ("welcome_afternoon", "Good afternoon, {name}! Hope your day is going well."),
+    ("welcome_evening", "Good evening, {name}! Time to wind down."),
+    ("welcome_night", "Good night, {name}! Rest well."),
+    ("open_chatgpt", "Okay {name}, opening ChatGPT."),
+    ("open_claude", "Okay {name}, opening Claude."),
+    ("open_antigravity", "Okay {name}, opening Antigravity."),
     ("time_to_read", "Time to read!"),
     ("coffee_chapter", "Coffee and one chapter?"),
     ("due_tomorrow", "You have something due tomorrow."),
     ("added", "Got it, added."),
     ("birthday", "Happy birthday! Hope you have an amazing day."),
 ];
+
+fn render_phrase_text(template: &str, user_name: &str) -> String {
+    let clean = user_name.trim();
+    if clean.is_empty() {
+        template.replace(", {name}", "").replace(" {name}", "")
+    } else {
+        template.replace("{name}", clean)
+    }
+}
 
 #[derive(Debug, Clone, Serialize)]
 pub struct VoicePhraseInfo {
@@ -94,7 +110,7 @@ fn format_elevenlabs_error(status: reqwest::StatusCode, body: &str) -> String {
     }
 }
 
-pub async fn ensure_phrases_cached() -> Result<usize, String> {
+pub async fn ensure_phrases_cached(user_name: &str) -> Result<usize, String> {
     let secrets = load_secrets();
     let (Some(api_key), Some(voice_id)) = (secrets.elevenlabs_api_key, secrets.elevenlabs_voice_id)
     else {
@@ -108,11 +124,12 @@ pub async fn ensure_phrases_cached() -> Result<usize, String> {
         .map_err(|e| format!("Network setup error: {e}"))?;
 
     let mut generated = 0usize;
-    for (id, text) in PHRASES {
+    for (id, template) in PHRASES {
         let path = phrase_path(id)?;
         if path.exists() {
             continue;
         }
+        let text = render_phrase_text(template, user_name);
         let url = format!("https://api.elevenlabs.io/v1/text-to-speech/{voice_id}");
         let body = serde_json::json!({
             "text": text,

@@ -13,8 +13,8 @@
   <img src="https://img.shields.io/badge/UI-React%20%2B%20TypeScript-3178C6?logo=typescript&logoColor=white" alt="React and TypeScript">
   <img src="https://img.shields.io/badge/RAG-SQLite%20FTS5%20(BM25)-003B57?logo=sqlite&logoColor=white" alt="SQLite FTS5">
   <img src="https://img.shields.io/badge/Crypto-Argon2id%20%2B%20XChaCha20-16A34A" alt="Argon2id and XChaCha20">
-  <img src="https://img.shields.io/badge/Installer-~10.1%20MB%20NSIS-F59E0B" alt="Installer size">
-  <img src="https://img.shields.io/badge/Release-v3.4.0-38BDF8" alt="Release v3.4.0">
+  <img src="https://img.shields.io/badge/Installer-~11.3%20MB%20NSIS-F59E0B" alt="Installer size">
+  <img src="https://img.shields.io/badge/Release-v3.5.0-38BDF8" alt="Release v3.5.0">
 </p>
 
 > **Harimohan Mishra** · IIIT Naya Raipur · Built to explore **LLM engineering, local-first RAG, agentic tool handoff, and Rust desktop systems** — starting from a simple 2027 planner idea and growing into a full daily workspace.
@@ -146,7 +146,7 @@ flowchart LR
 ## 5. Run & install
 
 ### Pre-built Windows 11 Installer
-The final NSIS installer (`Shiro_3.4.0_x64-setup.exe`) will be attached under **GitHub Releases**.
+The final NSIS installer (`Shiro_3.5.0_x64-setup.exe`) will be attached under **GitHub Releases**.
 - Creates a **Desktop shortcut**, **Start Menu shortcut**, and standard **Windows Apps** uninstall entry.
 - Reinstalling preserves all user data in `%APPDATA%\com.harimohan.shiro\`.
 - Toggle **Start with Windows** anytime inside **Settings**.

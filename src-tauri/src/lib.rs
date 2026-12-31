@@ -325,8 +325,12 @@ fn voice_list_phrases() -> Result<Vec<VoicePhraseInfo>, String> {
 }
 
 #[tauri::command]
-async fn voice_sync_phrases() -> Result<usize, String> {
-    ensure_phrases_cached().await
+async fn voice_sync_phrases(db: State<'_, DbState>) -> Result<usize, String> {
+    let user_name = {
+        let conn = db.0.lock().map_err(|e| e.to_string())?;
+        get_setting(&conn, "user_name").unwrap_or_default()
+    };
+    ensure_phrases_cached(&user_name).await
 }
 
 #[tauri::command]

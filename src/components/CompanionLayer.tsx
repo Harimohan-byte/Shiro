@@ -382,14 +382,21 @@ export function CompanionLayer({
     };
   }, [testNonce, testScene, visible, missing, scenes, clearCountdownTimer, clearPlaybackTimers, playIntroOrDance]);
 
-  // Show listening.webp cleanly while the mic is actively recording
+  // Show listening.webp cleanly while the mic is actively recording, and restore loop afterward
+  const wasRecordingRef = useRef(false);
   useEffect(() => {
-    if (!visible || missing || !isRecording) return;
-    if (blobCacheRef.current.has('listening.webp')) {
-      setUseStillCanvas(false);
-      setActiveSrc(`${COMP_BASE}/listening.webp`);
+    if (!visible || missing) return;
+    if (isRecording) {
+      wasRecordingRef.current = true;
+      if (blobCacheRef.current.has('listening.webp')) {
+        setUseStillCanvas(false);
+        setActiveSrc(`${COMP_BASE}/listening.webp`);
+      }
+    } else if (wasRecordingRef.current) {
+      wasRecordingRef.current = false;
+      showLoop(resolveBaseScene(periodDayRef.current), false);
     }
-  }, [isRecording, visible, missing]);
+  }, [isRecording, visible, missing, showLoop]);
 
   if (!visible || missing || !scenes) return null;
 
