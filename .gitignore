@@ -27,6 +27,10 @@ src-tauri/target/
 # Duplicate raw folders (public/companions/ and public/backdrops/ are committed)
 /Shiro-Companions/
 /Backdrops/
+/day.mp4
+/day.png
+/night.mp4
+/night.png
 
 # Logs & OS junk
 *.log
