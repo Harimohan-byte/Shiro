@@ -548,6 +548,65 @@ fn study_search(
     study_search_inner(&conn, &query, book_id.as_deref(), 3)
 }
 
+#[cfg(target_os = "windows")]
+fn find_windows_app_id(name_prefix: &str) -> Option<String> {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let ps = format!(
+        "(Get-StartApps | Where-Object {{ $_.Name -eq '{name_prefix}' -or $_.Name -like '{name_prefix} *' }} | Select-Object -First 1 -ExpandProperty AppID)"
+    );
+    let out = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", &ps])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let id = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if id.is_empty() { None } else { Some(id) }
+}
+
+#[cfg(target_os = "windows")]
+fn has_runnable_uri_handler(scheme: &str) -> bool {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let key = format!("HKCR\\{scheme}\\shell\\open\\command");
+    std::process::Command::new("reg")
+        .args(["query", &key])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
+}
+
+#[cfg(target_os = "windows")]
+fn copy_to_windows_clipboard(text: &str) -> bool {
+    use std::io::Write;
+    use std::os::windows::process::CommandExt;
+    use std::process::Stdio;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let Ok(mut child) = std::process::Command::new("powershell")
+        .args([
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "[Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false); Set-Clipboard -Value ([Console]::In.ReadToEnd())",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn()
+    else {
+        return false;
+    };
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(text.as_bytes());
+    }
+    child.wait().map(|s| s.success()).unwrap_or(false)
+}
+
 #[tauri::command]
 fn open_external_ai(
     app: tauri::AppHandle,
@@ -555,24 +614,56 @@ fn open_external_ai(
     prompt: Option<String>,
 ) -> Result<String, String> {
     use tauri_plugin_opener::OpenerExt;
-    let (desktop_uri, web_url) = match target.as_str() {
+    let clean_prompt = prompt.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    let has_prompt = clean_prompt.is_some();
+
+    // Always copy prompt/context natively to the Windows clipboard so Ctrl+V always works
+    // (even for Unicode/multiline RAG chunks or if a desktop app doesn't accept URL queries).
+    if let Some(p) = clean_prompt {
+        #[cfg(target_os = "windows")]
+        let _ = copy_to_windows_clipboard(p);
+    }
+
+    let (app_name, desktop_uri, web_url) = match target.as_str() {
         "chatgpt" => {
-            let web = if let Some(p) = prompt.as_deref().filter(|s| !s.trim().is_empty()) {
-                format!("https://chatgpt.com/?q={}", urlencoding_simple(p))
-            } else {
-                "https://chatgpt.com/".to_string()
+            let web = match clean_prompt {
+                Some(p) if p.len() <= 1800 => {
+                    format!("https://chatgpt.com/?q={}", urlencoding_simple(p))
+                }
+                _ => "https://chatgpt.com/".to_string(),
             };
-            (Some("chatgpt://"), web)
+            ("ChatGPT", "chatgpt://", web)
         }
-        "claude" => (Some("claude://"), "https://claude.ai/new".to_string()),
-        "antigravity" => (Some("antigravity://"), "https://antigravity.google/".to_string()),
+        "claude" => ("Claude", "claude://", "https://claude.ai/new".to_string()),
+        "antigravity" => ("Antigravity", "antigravity://", "https://antigravity.google/".to_string()),
         _ => return Err("Unsupported assistant target.".to_string()),
     };
 
-    // Try launching the native desktop app first; fall back to browser if unavailable
-    if let Some(uri) = desktop_uri {
-        if app.opener().open_url(uri, None::<&str>).is_ok() {
-            return Ok(uri.to_string());
+    // For ChatGPT with a prompt, open the browser directly so `?q=` pre-fills the question.
+    if !(target == "chatgpt" && has_prompt) {
+        #[cfg(target_os = "windows")]
+        {
+            if let Some(app_id) = find_windows_app_id(app_name) {
+                let target_arg = format!("shell:AppsFolder\\{app_id}");
+                if std::process::Command::new("explorer.exe")
+                    .arg(&target_arg)
+                    .spawn()
+                    .is_ok()
+                {
+                    return Ok(target_arg);
+                }
+            }
+            if has_runnable_uri_handler(target.as_str()) {
+                if app.opener().open_url(desktop_uri, None::<&str>).is_ok() {
+                    return Ok(desktop_uri.to_string());
+                }
+            }
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            if app.opener().open_url(desktop_uri, None::<&str>).is_ok() {
+                return Ok(desktop_uri.to_string());
+            }
         }
     }
 

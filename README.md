@@ -218,7 +218,6 @@ Shiro/
 ## 9. Roadmap
 
 - Semantic hybrid search (optional local embeddings alongside FTS5 BM25).
-- Live `.mp4` Light (daylight) & Dark (starry bonfire) backdrop showcase assets.
 - One-click GitHub Release auto-update flow.
 - Cross-platform Linux/macOS packaging tweaks.
 

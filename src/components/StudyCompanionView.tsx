@@ -90,12 +90,9 @@ export function StudyCompanionView({ onToast }: Props) {
     try {
       await navigator.clipboard.writeText(fullPrompt);
     } catch {}
-    await api.openExternalAi(target, target === 'chatgpt' ? fullPrompt : null);
-    onToast(
-      target === 'chatgpt'
-        ? 'Opened ChatGPT with your notes context!'
-        : `Context copied! Opened ${target === 'claude' ? 'Claude' : 'Antigravity'} — press Ctrl+V.`
-    );
+    await api.openExternalAi(target, fullPrompt);
+    const label = target === 'chatgpt' ? 'ChatGPT' : target === 'claude' ? 'Claude' : 'Antigravity';
+    onToast(`Context copied! Opened ${label} — press Ctrl+V if not pre-filled.`);
   };
 
   return (

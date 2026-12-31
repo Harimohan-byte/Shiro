@@ -179,12 +179,16 @@ export function HariBar({
 
   const confirmOpenExternal = async () => {
     if (!pendingExternal) return;
-    if (pendingExternal.prompt && pendingExternal.target !== 'chatgpt') {
+    if (pendingExternal.prompt) {
       try { await navigator.clipboard.writeText(pendingExternal.prompt); } catch {}
     }
     await api.openExternalAi(pendingExternal.target, pendingExternal.prompt ?? null);
     void playCachedPhraseIfUnmuted(`open_${pendingExternal.target}`);
-    onToast(`Opened ${pendingExternal.target}!`);
+    onToast(
+      pendingExternal.prompt
+        ? `Opened ${pendingExternal.target}! Prompt copied — press Ctrl+V if needed.`
+        : `Opened ${pendingExternal.target}!`
+    );
     clearConversation();
   };
 
